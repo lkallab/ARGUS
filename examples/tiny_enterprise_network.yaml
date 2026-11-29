@@ -1,0 +1,92 @@
+nodes:
+
+  - id: external:internet
+    name: Internet
+    type: external
+
+  - id: service:vpn-gateway
+    name: VPN Gateway
+    type: service
+    exposure: 1.0
+
+  - id: host:employee-workstation
+    name: Employee Workstation
+    type: host
+    criticality: 0.3
+
+  - id: credential:employee
+    name: Employee Credential
+    type: credential
+
+  - id: host:internal-server
+    name: Internal Application Server
+    type: host
+    criticality: 0.6
+
+  - id: identity:domain-admin
+    name: Domain Administrator
+    type: identity
+    criticality: 0.9
+
+  - id: host:file-server
+    name: File Server
+    type: host
+    criticality: 0.9
+
+  - id: asset:sensitive-documents
+    name: Sensitive Corporate Documents
+    type: data_asset
+    criticality: 1.0
+
+  - id: vuln:vpn-rce
+    name: VPN Gateway Remote Code Execution
+    type: vulnerability
+
+  - id: vuln:internal-privesc
+    name: Internal Server Privilege Escalation
+    type: vulnerability
+
+
+edges:
+
+  - source: external:internet
+    target: service:vpn-gateway
+    type: can_reach
+
+  - source: service:vpn-gateway
+    target: vuln:vpn-rce
+    type: has_vulnerability
+
+  - source: service:vpn-gateway
+    target: host:employee-workstation
+    type: can_reach
+
+  - source: host:employee-workstation
+    target: credential:employee
+    type: has_credential
+
+  - source: credential:employee
+    target: host:internal-server
+    type: authenticates_to
+
+  - source: host:employee-workstation
+    target: host:internal-server
+    type: can_reach
+
+  - source: host:internal-server
+    target: vuln:internal-privesc
+    type: has_vulnerability
+
+  - source: identity:domain-admin
+    target: host:file-server
+    type: has_permission
+    attributes:
+      action: file.read
+
+  - source: host:internal-server
+    target: host:file-server
+    type: can_reach
+
+  - source: host:file-server
+    target: asset:sensitive-documents
+    type: contains

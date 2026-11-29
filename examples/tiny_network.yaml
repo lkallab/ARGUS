@@ -1,0 +1,84 @@
+nodes:
+
+  - id: external:internet
+    name: Internet
+    type: external
+
+  - id: service:web
+    name: Public Web Service
+    type: service
+    exposure: 1.0
+
+  - id: identity:web-role
+    name: Web IAM Role
+    type: identity
+
+  - id: service:admin-api
+    name: Admin API
+    type: service
+    exposure: 0.7
+
+  - id: identity:admin-role
+    name: Admin Role
+    type: identity
+
+  - id: database:customer-db
+    name: Customer Database
+    type: database
+    criticality: 0.9
+
+  - id: asset:customer-pii
+    name: Customer PII
+    type: data_asset
+    criticality: 1.0
+
+  - id: vuln:web-rce
+    name: Web Remote Code Execution
+    type: vulnerability
+
+  - id: vuln:admin-rce
+    name: Admin API Remote Code Execution
+    type: vulnerability
+
+
+edges:
+
+  - source: external:internet
+    target: service:web
+    type: can_reach
+
+  - source: service:web
+    target: vuln:web-rce
+    type: has_vulnerability
+
+  - source: service:web
+    target: identity:web-role
+    type: runs_as
+
+  - source: identity:web-role
+    target: database:customer-db
+    type: has_permission
+    attributes:
+      action: db.read
+
+  - source: external:internet
+    target: service:admin-api
+    type: can_reach
+
+  - source: service:admin-api
+    target: vuln:admin-rce
+    type: has_vulnerability
+
+  - source: service:admin-api
+    target: identity:admin-role
+    type: runs_as
+
+  - source: identity:admin-role
+    target: database:customer-db
+    type: has_permission
+    attributes:
+      action: db.read
+
+  - source: database:customer-db
+    target: asset:customer-pii
+    type: contains
